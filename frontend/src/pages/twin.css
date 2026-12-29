@@ -1,0 +1,483 @@
+/* #twin - viewer-led 3D workspace.
+
+   Layout: [layers rail] [3D hero] [status tiles]
+   The 3D twin owns the viewport and the visual weight. Both rails are compact
+   instrument stacks inside the shared frosted-glass cards: the left rail is a
+   scannable Zones panel plus one tight control stack, the right rail is a stack
+   of inner tiles (selected plant first, then live status, then problems).
+   Every rule is scoped under #twin. */
+
+#twin .grid3 {
+  grid-template-columns: 14.5rem minmax(0, 1fr) 19rem;
+  height: max(40rem, var(--canvas-height));
+  align-items: stretch;
+}
+
+/* ---- center: the 3D viewer is the hero ---- */
+
+#twin #slotTwin {
+  grid-column: 2;
+  height: 100%;
+  border-radius: 1.25rem;
+  background: var(--soft);
+  box-shadow:
+    inset 0 1px 0 var(--glass-hi),
+    0 1px 3px #0000000f;
+}
+
+#twin #viewbox {
+  border-radius: inherit;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+/* Frosted glass over the 3D view: a mostly-opaque matte surface over a
+   heavy blur, so the sky and terrain behind it are diffused into a soft
+   wash instead of showing through sharply. A faint vertical sheen and a
+   hairline top highlight keep the edge; both follow the theme, so this
+   stays smoked in dark mode and milky in light mode. */
+#twin #tools {
+  top: 0.8rem;
+  left: 0.8rem;
+  gap: 0.12rem;
+  padding: 0.24rem;
+  max-width: calc(100% - 1.6rem);
+  border-radius: 1rem;
+  border: 1px solid var(--glass-line);
+  background:
+    linear-gradient(180deg, #ffffff05, transparent 55%, #00000008),
+    color-mix(in srgb, var(--surface) 74%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--glass-hi),
+    inset 0 -1px 0 #00000014,
+    0 10px 30px -14px #0000004d;
+  -webkit-backdrop-filter: blur(30px) saturate(145%);
+  backdrop-filter: blur(30px) saturate(145%);
+}
+
+#twin #tools .vbtn {
+  min-height: 2.75rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 0.78rem;
+  font-size: 0.81rem;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  transition:
+    background-color 0.18s,
+    box-shadow 0.18s,
+    transform 0.18s;
+}
+
+#twin #tools .vbtn:not(:disabled):hover {
+  background:
+    linear-gradient(180deg, #ffffff05, transparent 55%, #00000008),
+    color-mix(in srgb, var(--surface) 62%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--glass-hi),
+    inset 0 -1px 0 #0000000d;
+}
+
+#twin #tools [aria-pressed="true"] {
+  background:
+    linear-gradient(180deg, #ffffff05, transparent 55%, #00000008),
+    color-mix(in srgb, var(--accent) 86%, transparent);
+  color: var(--on-accent);
+  text-shadow: none;
+  box-shadow:
+    inset 0 1px 0 var(--glass-hi),
+    inset 0 -1px 0 #0000001a,
+    0 4px 14px -8px color-mix(in srgb, var(--accent) 60%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+}
+
+#twin #snap {
+  margin-left: 0.12rem;
+  border-left: 1px solid #ffffff2e;
+  border-top-left-radius: 0.4rem;
+  border-bottom-left-radius: 0.4rem;
+}
+
+#twin #hintbar,
+#twin #vtitle {
+  left: 0.8rem;
+  bottom: 0.8rem;
+  max-width: calc(100% - 1.6rem);
+  padding: 0.45rem 0.7rem;
+  border-radius: 0.85rem;
+  border: 1px solid var(--glass-line);
+  background:
+    linear-gradient(180deg, #ffffff05, transparent 55%, #00000008),
+    color-mix(in srgb, var(--surface) 74%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--glass-hi),
+    inset 0 -1px 0 #00000012,
+    0 8px 24px -14px #0000004d;
+  -webkit-backdrop-filter: blur(28px) saturate(145%);
+  backdrop-filter: blur(28px) saturate(145%);
+  font-size: 0.78rem;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #twin #tools,
+  #twin #hintbar,
+  #twin #vtitle {
+    background: var(--surface);
+  }
+  #twin #tools [aria-pressed="true"] {
+    background: var(--accent);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  #twin #tools,
+  #twin #hintbar,
+  #twin #vtitle {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  #twin #tools .vbtn:not(:disabled):hover {
+    background: var(--soft);
+  }
+  #twin #tools [aria-pressed="true"] {
+    background: var(--accent);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (forced-colors: active) {
+  #twin #tools,
+  #twin #hintbar,
+  #twin #vtitle {
+    background: Canvas;
+    border-color: CanvasText;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  #twin #tools [aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}
+
+#twin #empty,
+#twin #vload {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--muted);
+  background: transparent;
+  z-index: 0;
+  pointer-events: none;
+}
+
+#twin .viewer-status {
+  padding: 2rem 1.5rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--soft) 82%, transparent);
+}
+
+/* ---- rails: one instrument panel each, inside the existing cards ---- */
+
+#twin #twinLayers,
+#twin .grid3 > .side:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-height: 0;
+  padding: 0.9rem;
+  overflow: auto;
+  scrollbar-width: thin;
+  font-size: 0.86rem;
+}
+
+#twin #twinLayers {
+  grid-column: 1;
+}
+
+#twin .grid3 > .side:last-child {
+  grid-column: 3;
+}
+
+#twin #twinLayers h3,
+#twin .grid3 > .side:last-child h3 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+#twin .grid3 > .side:last-child h3 {
+  font-size: 0.9rem;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+#twin .twin-panel {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+#twin .twin-panel + .twin-panel {
+  padding-top: 0.9rem;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+/* zones: compact health rows */
+
+#twin #zones > div {
+  padding-block: 0.42rem;
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+#twin #zones > div:first-child {
+  padding-top: 0;
+}
+
+#twin #zones > div:last-child {
+  padding-bottom: 0;
+}
+
+#twin #zones b {
+  font-weight: 600;
+}
+
+#twin #zones small {
+  margin-top: 0.1rem;
+  font-size: 0.74rem;
+}
+
+/* layers: one tight, scannable control stack */
+
+#twin .twin-controls {
+  display: grid;
+  gap: 0.12rem;
+  padding: 0.28rem;
+  border-radius: 0.8rem;
+  background: color-mix(in srgb, var(--ink) 3.5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+#twin .twin-controls label {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.58rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.3;
+  transition: background-color 0.15s ease;
+}
+
+#twin .twin-controls label:hover {
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+
+#twin .twin-controls label:has(select) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.3rem;
+  padding-block: 0.45rem 0.5rem;
+}
+
+#twin .twin-controls select {
+  width: 100%;
+  padding: 0.35rem 0.55rem;
+  border-radius: 0.5rem;
+  font-size: 0.8rem;
+}
+
+#twin .twin-controls input[type="checkbox"] {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+/* ---- right rail: a stack of inner tiles, not new cards ---- */
+
+#twin .twin-stack {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+}
+
+#twin .twin-tile {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.8rem 0.85rem 0.85rem;
+  border-radius: 0.85rem;
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+#twin .twin-stack > .twin-tile:first-child {
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+#twin .twin-tile h3 small {
+  margin-top: 0.15rem;
+  font-size: 0.72rem;
+  font-weight: 450;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+#twin .twin-tile .list > div {
+  padding-block: 0.5rem;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+#twin .twin-tile .list > div:first-child {
+  padding-top: 0;
+}
+
+#twin .twin-tile .list > div:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+#twin .twin-tile .list small {
+  margin-top: 0.1rem;
+  font-size: 0.73rem;
+}
+
+#twin .twin-tile .list b {
+  font-weight: 600;
+}
+
+#twin #inspect b {
+  font-size: 0.88rem;
+}
+
+#twin #inspect > div:first-child {
+  padding-left: 0.6rem;
+  border-radius: 0.35rem;
+}
+
+#twin #live > div {
+  align-items: baseline;
+}
+
+#twin #live b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* mobile jump stays in the right rail and still targets #twinLayers */
+
+#twin .mobile-jump {
+  justify-content: flex-start;
+  width: 100%;
+  margin: 0 0 0.2rem;
+  padding: 0.4rem 0.2rem;
+  border-radius: 0.5rem;
+  color: var(--accent);
+  font-weight: 600;
+  gap: 0.45rem;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+#twin .mobile-jump svg {
+  margin-left: auto;
+}
+
+/* ---- responsive: hero first, rails fold underneath ---- */
+
+@media (max-width: 80rem) {
+  #twin .grid3 {
+    grid-template-columns: 13rem minmax(0, 1fr) 16.5rem;
+  }
+}
+
+@media (max-width: 64rem) {
+  #twin .grid3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto;
+    height: auto;
+  }
+
+  #twin #slotTwin {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    height: clamp(28rem, 56svh, 40rem);
+    position: relative;
+    top: 0;
+  }
+
+  #twin #twinLayers {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+  }
+
+  #twin .grid3 > .side:last-child {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+  }
+}
+
+@media (max-width: 46rem) {
+  #twin .grid3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #twin #slotTwin {
+    grid-column: 1;
+    grid-row: 1;
+    height: clamp(22rem, 52svh, 32rem);
+  }
+
+  #twin .grid3 > .side:last-child {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  #twin #twinLayers {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  #twin #tools {
+    top: 0.5rem;
+    left: 0.5rem;
+    right: 0.5rem;
+    max-width: none;
+  }
+
+  #twin #tools .vbtn {
+    padding-inline: 0.55rem;
+    font-size: 0.75rem;
+  }
+
+  #twin #hintbar,
+  #twin #vtitle {
+    left: 0.5rem;
+    bottom: 0.5rem;
+    max-width: calc(100% - 1rem);
+  }
+
+  #twin #twinLayers,
+  #twin .grid3 > .side:last-child {
+    overflow: visible;
+    padding: 1rem;
+  }
+}

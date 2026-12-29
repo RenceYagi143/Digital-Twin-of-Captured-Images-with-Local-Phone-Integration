@@ -1,0 +1,110 @@
+/* Shared bento + frosted-glass layer for the workspace pages.
+   Loaded after styles.css and workspace.css. Page-specific files scope their
+   own overrides under the page id (e.g. #dashboard ...). */
+
+:root {
+  --glass: color-mix(in srgb, var(--surface) 64%, transparent);
+  --glass-line: #ffffff14;
+  --glass-hi: #ffffff05;
+  --glass-shadow:
+    0 1px 2px #00000059,
+    0 18px 46px -26px #000000b3;
+  --glass-blur: blur(22px) saturate(160%);
+  --card-radius: 1.1rem;
+}
+
+
+/* Workspace pages sit on the plain surface; no ambient tint behind them. */
+.page:not(#home) {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Ribbon backdrop (src/ribbons.ts): one fixed WebGL canvas behind the page.
+   It fades in on the workspace pages and stays out of Home, whose hero has
+   its own contour field. */
+.ribbons {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+body:not([data-page="home"]) .ribbons {
+  opacity: 1;
+}
+
+/* Frosted glass cards. */
+.page:not(#home) .card,
+.page:not(#home) dialog,
+.page:not(#home) .slot,
+.page:not(#home) .mapwrap {
+  border-radius: var(--card-radius);
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-hi);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* Nested tiles keep the same material so no opaque panel breaks the glass. */
+.page:not(#home) :is(.wx > div, .wt, #fc > div, .twin-tile) {
+  background: color-mix(in srgb, var(--surface) 58%, transparent);
+  border: 1px solid var(--glass-line);
+  box-shadow: inset 0 1px 0 var(--glass-hi);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+}
+
+/* Keep the existing category tints, layered over the glass instead of flat. */
+.page:not(#home) .kpi.t-lime {
+  background: color-mix(in srgb, var(--accent) 9%, var(--glass));
+}
+.page:not(#home) .kpi.t-sun {
+  background: color-mix(in srgb, var(--gold) 15%, var(--glass));
+}
+
+/* ------------------------------------------------------------------ */
+/* Bento grid primitives. A 12-column bed on wide screens.             */
+/* ------------------------------------------------------------------ */
+
+.bento {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: stretch;
+  min-width: 0;
+}
+.bento > * {
+  grid-column: span 12;
+  min-width: 0;
+}
+
+/* Fallbacks for transparency and contrast preferences. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .page:not(#home) .card,
+  .page:not(#home) dialog,
+  .page:not(#home) .slot,
+  .page:not(#home) .mapwrap {
+    background: var(--surface);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .page:not(#home) .card,
+  .page:not(#home) dialog,
+  .page:not(#home) .slot,
+  .page:not(#home) .mapwrap,
+  .page:not(#home) :is(.wx > div, .wt, #fc > div, .twin-tile) {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .page:not(#home)::before {
+    display: none;
+  }
+}

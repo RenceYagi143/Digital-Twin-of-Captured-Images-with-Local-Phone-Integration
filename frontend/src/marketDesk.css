@@ -1,0 +1,759 @@
+.desk {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.desk-head,
+.desk-summary,
+.desk-controls,
+.desk-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  flex-wrap: wrap;
+}
+.desk-summary {
+  align-items: flex-start;
+}
+.desk-summary > div {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+.desk select {
+  max-width: min(100%, 20rem);
+  padding: 0.5rem 2rem 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 550;
+  accent-color: var(--accent);
+}
+.desk select:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+}
+/* One soft ring instead of the global outline sitting outside a green border
+   (which read as a double ring). */
+.desk select:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+/* The option popup is drawn by the OS; giving options explicit theme colors
+   stops the black rows with a stray light-blue selected row. */
+.desk select option {
+  background: var(--surface);
+  color: var(--ink);
+}
+.desk select option:checked {
+  background: color-mix(in srgb, var(--accent) 26%, var(--surface));
+  color: var(--ink);
+}
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 0.25rem;
+  border-radius: 0.75rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.seg button {
+  min-height: 2.25rem;
+  min-width: 2.75rem;
+  padding: 0 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 550;
+  color: var(--muted);
+}
+.seg button:hover {
+  color: var(--ink);
+}
+.seg button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 3px #0002;
+}
+.desk-hint {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.desk-chart {
+  position: relative;
+  isolation: isolate;
+  container: price-chart / inline-size;
+  min-width: 0;
+  /* Comparison series: app accent, gold, muted violet, muted blue. */
+  --s1: var(--accent);
+  --s2: #f5c542;
+  --s3: #cda1f6;
+  --s4: #84bbf2;
+  /* A quiet chart surface so the price movement carries the visual weight. */
+  --chart-surface: color-mix(in srgb, var(--surface) 94%, transparent);
+  --chart-grid: color-mix(in srgb, var(--ink) 12%, transparent);
+  --chart-axis: var(--muted);
+  --chart-up: #2ee66b;
+  --chart-down: #ff5252;
+  --chart-on-tag: #07130c;
+  --chart-cross: color-mix(in srgb, var(--ink) 55%, transparent);
+  padding: clamp(0.75rem, 1.25vw, 1rem);
+  border-radius: 1rem;
+  border: 1px solid var(--glass-line);
+  background: var(--chart-surface);
+  box-shadow: inset 0 1px 0 var(--glass-hi);
+  -webkit-backdrop-filter: blur(30px) saturate(125%);
+  backdrop-filter: blur(30px) saturate(125%);
+}
+.desk-chart > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+  touch-action: pan-y;
+  user-select: none;
+}
+.desk-chart.is-zoomed > svg {
+  cursor: grab;
+}
+.desk-chart.is-panning > svg {
+  cursor: grabbing;
+}
+.desk-chart > svg:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+.desk-grid line {
+  stroke: var(--chart-grid);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.desk-chart > svg text {
+  font-size: 12px;
+  fill: var(--chart-axis);
+  font-variant-numeric: tabular-nums;
+}
+.desk-line {
+  fill: none;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.desk-tick {
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.desk-chart.is-candles :is(.desk-line, .desk-dot, .desk-tick, .desk-area) {
+  display: none;
+}
+/* Render the observed candle immediately, including during zoom and pan. */
+.desk-lastline {
+  stroke: color-mix(in srgb, var(--ink) 22%, transparent);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+  vector-effect: non-scaling-stroke;
+}
+.desk-axis {
+  fill: none;
+  stroke: var(--chart-grid);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.desk-candle.up {
+  color: var(--chart-up);
+}
+.desk-candle.down {
+  color: var(--chart-down);
+}
+.desk-candle rect {
+  fill: currentColor;
+  stroke: none;
+}
+/* Preserve the candle geometry while emphasizing the hovered report. */
+.desk-candle.is-hovered rect {
+  stroke: var(--ink);
+  stroke-width: 0.8;
+}
+.desk-last.up rect {
+  fill: var(--chart-up);
+}
+.desk-last.down rect {
+  fill: var(--chart-down);
+}
+.desk-chart > svg .desk-last text {
+  fill: var(--chart-on-tag);
+  font-weight: 650;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.desk-ohlc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.375rem 0.875rem;
+  padding: 0 0 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.desk-ohlc > b {
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.desk-ohlc dl {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin: 0;
+}
+.desk-ohlc dt {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+.desk-ohlc dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.desk-ohlc dd + dt {
+  margin-left: 0.35rem;
+}
+.desk-ohlc strong {
+  margin-left: auto;
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* Small text on a light tint needs a darker ink than the candle body. */
+.desk-ohlc strong.up {
+  color: var(--chart-up);
+  background: color-mix(in srgb, var(--chart-up) 14%, transparent);
+}
+.desk-ohlc strong.down {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--chart-down) 12%, transparent);
+}
+
+.desk-swatch {
+  stroke-width: 2;
+}
+.desk-area {
+  fill: color-mix(in srgb, var(--accent) 12%, transparent);
+  stroke: none;
+}
+.desk-cursor line {
+  stroke: var(--chart-cross);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.desk-tip {
+  position: absolute;
+  top: 0.5rem;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 0.25rem;
+  min-width: min(10rem, 100%);
+  max-width: min(22rem, 100%);
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.75rem;
+  background:
+    linear-gradient(180deg, #ffffff05, transparent 55%, #00000008),
+    color-mix(in srgb, var(--surface) 74%, transparent);
+  border: 1px solid var(--glass-line);
+  box-shadow:
+    inset 0 1px 0 var(--glass-hi),
+    inset 0 -1px 0 #00000014,
+    0 10px 28px -18px #0000004d;
+  -webkit-backdrop-filter: blur(30px) saturate(145%);
+  backdrop-filter: blur(30px) saturate(145%);
+  font-size: 0.8125rem;
+  pointer-events: none;
+}
+.desk-tip[hidden] {
+  display: none;
+}
+.desk-tip > b {
+  font-size: 0.8125rem;
+  font-weight: 550;
+  color: var(--muted);
+}
+.desk-tip > span {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+.desk-tip > span .name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.desk-tip > span.is-active {
+  color: var(--ink);
+}
+.desk-tip > span:not(.is-active) {
+  color: var(--muted);
+}
+.desk-tip > span b {
+  margin-left: auto;
+  min-width: 4.5ch;
+  padding-left: 0.75rem;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.desk-tip svg {
+  flex: none;
+  overflow: visible;
+}
+/* OHLC figures for the hovered candle, like the reference chart tooltip.
+   Shrinkable columns so the row never overflows the 22rem tip cap. */
+.desk-tip-ohlc {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.25rem 0.5rem;
+  margin-top: 0.25rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--glass-line);
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 550;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.desk-tip-ohlc-label {
+  grid-column: 1 / -1;
+  color: var(--ink);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.desk-tip-ohlc span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+}
+.desk-tip-ohlc b {
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.desk-board:empty {
+  display: none;
+}
+.desk-board table {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.desk-board th,
+.desk-board td {
+  padding: 0.75rem 0.25rem;
+}
+.desk-board td:first-child {
+  font-weight: 550;
+}
+.desk-board :is(th, td):nth-child(2) {
+  white-space: nowrap;
+}
+.desk-board small {
+  display: block;
+  font-weight: 400;
+  font-size: 0.8125rem;
+}
+.desk-up {
+  color: var(--accent);
+}
+.desk-down {
+  color: var(--danger);
+}
+.desk-flat,
+.desk-empty,
+.desk-foot {
+  color: var(--muted);
+}
+.desk-empty {
+  padding: 1.5rem 0;
+}
+.desk-foot {
+  font-size: 0.875rem;
+  align-items: baseline;
+}
+.desk-foot a,
+.desk-foot summary {
+  color: var(--accent);
+  font-weight: 550;
+  padding-block: 0.75rem;
+}
+.desk-foot a {
+  text-decoration: underline;
+}
+.desk-foot :is(a, summary):hover {
+  color: var(--pressed);
+}
+.desk-foot details[open] {
+  width: 100%;
+}
+.desk-foot ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.desk-foot li {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+}
+.desk-foot li span {
+  display: block;
+  font-size: 0.8125rem;
+  margin-top: 0.25rem;
+}
+.desk-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.desk-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.desk-legend svg {
+  flex: none;
+}
+.desk-filter {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.625rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  font: inherit;
+  color: var(--muted);
+  cursor: pointer;
+  min-height: 36px;
+  max-width: 100%;
+  text-align: left;
+}
+.desk-filter:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--surface) 45%, transparent);
+}
+.desk-filter[aria-pressed="true"] {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  border-color: var(--glass-line);
+  box-shadow: inset 0 1px 0 var(--glass-hi);
+}
+.desk-filter[aria-pressed="false"] .desk-swatch {
+  opacity: 0.8;
+}
+.desk-filter:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.desk-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@container price-chart (max-width: 28rem) {
+  .desk-legend {
+    font-size: 0.75rem;
+    gap: 0.25rem 0.75rem;
+  }
+  .desk-legend li {
+    min-width: 0;
+  }
+  .desk-filter {
+    white-space: normal;
+  }
+  .desk-ohlc {
+    font-size: 0.8125rem;
+    gap: 0.375rem 0.75rem;
+  }
+  .desk-ohlc > b {
+    font-size: 0.9375rem;
+  }
+  .desk-ohlc dl {
+    flex: 1 1 100%;
+    order: 1;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 0.25rem 0.45rem;
+  }
+  .desk-ohlc dd {
+    font-size: 0.8125rem;
+  }
+  .desk-ohlc dd + dt {
+    margin-left: 0;
+  }
+  .desk-ohlc strong {
+    margin-left: auto;
+  }
+  .desk-tip-ohlc {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width:28rem) {
+  .desk select {
+    font-size: 1rem;
+    width: 100%;
+    max-width: none;
+  }
+  .desk-board th,
+  .desk-board td {
+    font-size: 0.8125rem;
+    padding-inline: 0.125rem;
+  }
+  #benchmarkPrice .quote {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+  }
+  #benchmarkPrice .quote strong {
+    font-size: 1.375rem;
+  }
+  #benchmarkPrice .quote small:first-of-type {
+    grid-column: 1/-1;
+  }
+  #benchmarkPrice .quote small + small {
+    display: none;
+  }
+  .desk-board thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .desk-board tr {
+    display: grid;
+    align-items: baseline;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 0.75rem;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .desk-board td {
+    border: none;
+    padding: 0;
+  }
+  .desk-board td:last-child {
+    grid-column: 1/-1;
+    text-align: left;
+  }
+  .seg {
+    width: 100%;
+  }
+  .seg button {
+    flex: 1;
+    padding-inline: 0.25rem;
+    min-width: 0;
+    min-height: 2.75rem;
+  }
+}
+@media (pointer: coarse) {
+  .seg button {
+    min-height: 2.75rem;
+  }
+  .desk-filter {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .desk-chart,
+  .desk-tip {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .desk-chart,
+  .desk-tip {
+    background: var(--surface);
+  }
+}
+@media (prefers-contrast: more) {
+  .seg button[aria-pressed="true"] {
+    outline: 1px solid;
+  }
+  .desk-chart {
+    border-color: var(--border);
+  }
+  .desk-grid line,
+  .desk-axis {
+    stroke: var(--border);
+  }
+  .desk-chart > svg text {
+    fill: var(--ink);
+  }
+}
+@media (forced-colors: active) {
+  .desk-chart {
+    background: Canvas;
+    border-color: CanvasText;
+    backdrop-filter: none;
+  }
+  .desk-chart > svg text {
+    fill: CanvasText;
+  }
+  .desk-grid line,
+  .desk-axis {
+    stroke: GrayText;
+  }
+  /* Keep the fill/outline split: the UA would otherwise paint both
+     directions as solid CanvasText and make up/down indistinguishable. */
+  .desk-candle rect {
+    forced-color-adjust: none;
+  }
+  .desk-candle.up rect {
+    fill: CanvasText;
+  }
+  .desk-candle.down rect {
+    fill: Canvas;
+    stroke: CanvasText;
+    stroke-width: 1.5;
+  }
+  /* Match the specificity of the up/down tag rules above. */
+  .desk-last.up rect,
+  .desk-last.down rect {
+    fill: Highlight;
+  }
+  .desk-chart > svg .desk-last text {
+    fill: HighlightText;
+  }
+  .desk-ohlc strong {
+    border: 1px solid;
+  }
+}
+
+/* Data sources accordion */
+.desk-foot details {
+  width: 100%;
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  border-radius: 0.9rem;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  overflow: hidden;
+}
+.desk-foot summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.8rem 1rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.desk-foot summary::-webkit-details-marker { display: none; }
+.desk-foot summary::after {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: -0.12rem;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+}
+.desk-foot details[open] summary::after { transform: rotate(-135deg); margin-top: 0.18rem; }
+.desk-foot details[open] summary {
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.desk-foot details ul {
+  margin: 0;
+  padding: 0.75rem 1rem 1rem;
+  list-style: none;
+  display: grid;
+  gap: 0.65rem;
+}
+.desk-foot details li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.84rem;
+  color: var(--ink);
+}
+.desk-foot details li span {
+  font-size: 0.76rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+@media (prefers-reduced-motion: reduce) {
+  .desk-foot summary::after { transition: none; }
+}
+
+.desk-zoom {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0.375rem 0 0.5rem;
+}
+.desk-zoom button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.375rem;
+  min-height: 2.375rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--glass-line);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 550;
+  line-height: 1;
+  cursor: pointer;
+}
+.desk-zoom button:is([data-zoom="in"], [data-zoom="out"]) {
+  padding-inline: 0.375rem;
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+.desk-zoom button:not(:disabled):hover {
+  color: var(--ink);
+  background: var(--soft);
+  border-color: var(--line);
+}
+.desk-zoom button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.desk-zoom button:disabled {
+  opacity: 0.5;
+  color: var(--muted);
+  cursor: default;
+}
+@media (pointer: coarse) {
+  .desk-zoom button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

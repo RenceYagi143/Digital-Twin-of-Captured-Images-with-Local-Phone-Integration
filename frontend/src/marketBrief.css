@@ -1,0 +1,128 @@
+.market-brief {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(19rem, 31%);
+  gap: var(--gap);
+  align-items: start;
+  margin-bottom: 1.75rem;
+}
+.market-brief .card {
+  container-type: inline-size;
+  padding: clamp(1rem, 2vw, 1.5rem);
+}
+.market-brief h2 {
+  text-wrap: pretty;
+  font-weight: 600;
+}
+.quotes {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+.quote {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.quote > span {
+  font-weight: 550;
+}
+.quote strong {
+  font-size: clamp(2rem, 5cqi, 2.75rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+.quotes:has(.quote + .quote) strong {
+  font-size: 1.75rem;
+}
+.quote strong span:not(.amt) {
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  margin-inline-start: 0.25rem;
+}
+.feed-notice,
+.report-date,
+#deskStatus {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.feed-notice,
+.report-date {
+  margin-top: 0.5rem;
+}
+.feed-notice,
+#deskStatus.feed-notice {
+  color: var(--warning);
+}
+#marketNews {
+  margin-top: 1rem;
+}
+.news-list,
+.placeholders {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  gap: 0 1.5rem;
+  list-style: none;
+}
+.news-list li {
+  border-top: 1px solid var(--line);
+}
+.news-list a {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+  padding: 0.75rem 0;
+  height: 100%;
+}
+.story-meta,
+.story-source {
+  line-height: 1.4;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.story-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.story-meta strong {
+  font-weight: 600;
+  color: var(--accent);
+}
+.story-title {
+  font-size: 0.9375rem;
+  font-weight: 560;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.story-title svg.lucide {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  color: var(--muted);
+}
+.news-list a:is(:hover, :active, :focus-visible) .story-title {
+  color: var(--pressed);
+  text-decoration: underline;
+}
+.placeholders span {
+  background: var(--line);
+  height: 1rem;
+  width: 85%;
+  border-radius: 0.5rem;
+  margin: 1rem 0 4.5rem;
+  box-shadow: 0 1.75rem var(--line);
+}
+#marketModel > .head {
+  margin-bottom: var(--gap);
+}
+@container (min-width:32rem) {
+  .headlines :is(.news-list, .placeholders) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

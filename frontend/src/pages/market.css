@@ -1,0 +1,450 @@
+/* Market page (#market) - layout only.
+   The price desk is the hero: a quote band, the chart as the visual moment,
+   then the market tape. Headlines ride beside it as a tall companion rail.
+   Farm-gate projections pair a sticky assumptions rail with a wide output
+   whose KPI cluster comes first. Every rule is scoped under #market. */
+
+#market {
+  --desk-pad: clamp(1rem, 1.5vw, 1.5rem);
+}
+
+/* ------------------------------------------------------------------ */
+/* Brief: desk hero + news rail                                        */
+/* ------------------------------------------------------------------ */
+
+#market .market-brief {
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem);
+}
+
+#market .desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0;
+  min-width: 0;
+  padding: var(--desk-pad);
+}
+
+#market .desk-head {
+  padding-bottom: 1rem;
+}
+
+#market .desk-head h2 {
+  font-size: clamp(1.35rem, 1.8vw, 1.7rem);
+  letter-spacing: -0.03em;
+  font-weight: 620;
+}
+
+#market .desk-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+#market #deskRefresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.55rem;
+  height: 2.55rem;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--muted);
+}
+
+#market #deskRefresh:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+#market #deskRefresh svg {
+  transition: transform 0.3s;
+}
+
+#market #deskRefresh:active svg {
+  transform: rotate(-180deg);
+}
+
+/* Quote band: the price reads as the headline, the range sits beside it. */
+#market .desk-band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 1rem 1.75rem;
+  padding-block: 1rem 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+#market .desk-summary {
+  display: block;
+  min-width: 0;
+}
+
+#market .desk-summary > select {
+  margin-bottom: 0.65rem;
+}
+
+#market .desk-summary .quotes {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+  gap: 1.1rem 1.6rem;
+}
+
+#market .desk-summary .quote {
+  gap: 0.3rem;
+}
+
+#market .desk-summary .quote > span {
+  font-size: 0.84rem;
+  color: var(--muted);
+  letter-spacing: 0.01em;
+}
+
+#market .desk-summary .quote strong {
+  font-variant-numeric: tabular-nums;
+}
+
+#market .desk-summary .quotes:not(:has(.quote + .quote)) .quote strong {
+  font-size: clamp(2.15rem, 3.4vw, 3.1rem);
+}
+
+#market .desk-summary .report-date {
+  margin-top: 0.6rem;
+}
+
+#market .desk-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+#market .desk-hint {
+  text-align: right;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+/* Plot: the chart is its own glass pane, so the plot only supplies rhythm
+   around it - no heavy rule competing with the pane's hairline. */
+#market .desk-plot {
+  min-width: 0;
+  padding-block: 1rem 0.75rem;
+}
+
+/* Pane-level refinements only: outer spacing. The glass recipe, tokens and
+   inner padding belong to marketDesk.css. */
+#market .desk-chart {
+  min-width: 0;
+  margin-block: 0.25rem 0;
+}
+
+#market .desk-legend {
+  margin-top: 0.5rem;
+  gap: 0.5rem 1rem;
+  font-size: 0.8rem;
+}
+
+#market #deskStatus {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+}
+
+/* Tape + provenance sit below the plot as one lower band. */
+#market .desk-lower {
+  display: grid;
+  gap: 0.75rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+
+#market .desk-board table {
+  font-size: 0.84rem;
+}
+
+#market .desk-board th {
+  font-size: 0.76rem;
+  font-weight: 550;
+  color: var(--muted);
+}
+
+#market .desk-board :is(th, td) {
+  padding-block: 0.6rem;
+}
+
+#market .desk-board tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+#market .desk-foot {
+  gap: 0.25rem 1rem;
+  padding-top: 0.1rem;
+  font-size: 0.8rem;
+}
+
+/* Companion rail: a tall market tape. */
+#market .headlines {
+  position: sticky;
+  top: calc(var(--nav) + 1rem);
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--desk-pad);
+}
+
+#market .headlines .head {
+  flex: none;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  padding-bottom: 0.6rem;
+}
+
+#market .headlines .head h2 {
+  font-size: 1.12rem;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+
+#market .headlines .head small {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+#market #marketNews {
+  min-height: 0;
+  margin-top: 0.3rem;
+}
+
+#market .news-list {
+  gap: 0 1.25rem;
+}
+
+#market .news-list li:first-child {
+  border-top: 0;
+}
+
+#market .news-list a {
+  gap: 0.18rem;
+  padding: 0.7rem 0;
+}
+
+#market .story-meta,
+#market .story-source {
+  font-size: 0.76rem;
+}
+
+#market .story-title {
+  font-size: 0.9rem;
+  font-weight: 520;
+  line-height: 1.42;
+}
+
+#market .placeholders {
+  gap: 0 1rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Farm-gate projections                                               */
+/* ------------------------------------------------------------------ */
+
+#market #marketPrompt {
+  align-items: center;
+  margin-bottom: 1.75rem;
+}
+
+#market #marketModel > .head {
+  align-items: center;
+  margin-bottom: var(--gap);
+}
+
+#market #marketModel > .head .mobile-jump {
+  margin-bottom: 0;
+}
+
+#market #marketModel > .head h2 {
+  font-size: clamp(1.3rem, 1.7vw, 1.55rem);
+}
+
+#market .mk {
+  display: grid;
+  grid-template-columns: minmax(17rem, 20rem) minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+
+#market .mk .side {
+  padding: 1.1rem;
+}
+
+#market .mk .side h3 {
+  font-size: 1rem;
+}
+
+#market .mk .side h3:not(:first-child) {
+  padding-top: 1.1rem;
+}
+
+#market .mk .side label {
+  margin-block: 0.3rem;
+}
+
+#market .mk .side .note2 {
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+/* Output: KPI cluster first, then a two-up card bed. */
+#market #mkOut {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+  align-content: start;
+}
+
+#market #mkOut > * {
+  min-width: 0;
+}
+
+#market #mkOut > .mkk {
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(var(--gap) * 0.8);
+}
+
+#market #mkOut > .mkk .kpi {
+  gap: 0.45rem;
+  padding: 1.05rem 1.1rem;
+  border-radius: 0.9rem;
+}
+
+#market #mkOut > .mkk .kpi > span {
+  font-size: 0.82rem;
+  font-weight: 550;
+  color: var(--muted);
+}
+
+#market #mkOut > .mkk .num {
+  font-size: clamp(1.35rem, 1.75vw, 1.7rem);
+  line-height: 1.16;
+}
+
+#market #mkOut > .mkk .kpi small {
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+#market #mkOut > :nth-child(2),
+#market #mkOut > :nth-child(7),
+#market #mkOut > :nth-child(8) {
+  grid-column: 1 / -1;
+}
+
+#market #mkOut > .card {
+  padding: 1.15rem 1.2rem;
+}
+
+#market #mkOut > .card > h3 {
+  font-size: 1.02rem;
+  margin-bottom: 0.7rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Responsive                                                          */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 87rem) {
+  #market #mkOut > .mkk {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 71rem) {
+  #market .market-brief {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 19rem);
+  }
+  #market .mk {
+    grid-template-columns: minmax(16rem, 18rem) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 64rem) {
+  #market .market-brief {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #market .headlines {
+    position: static;
+  }
+  #market .desk-band {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  #market .desk-controls {
+    align-items: flex-start;
+  }
+  #market .desk-hint {
+    text-align: left;
+  }
+  #market #mkOut {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 57rem) {
+  #market .mk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #market .mk .side {
+    position: static;
+    max-height: none;
+  }
+}
+
+@media (max-width: 46rem) {
+  #market .desk-head {
+    align-items: flex-start;
+  }
+  #market .desk-head-actions {
+    flex: 1 1 100%;
+  }
+  #market .desk-head select {
+    max-width: 100%;
+    width: 100%;
+    flex: 1;
+  }
+  #market .desk-controls .seg {
+    width: 100%;
+  }
+  #market .desk-controls .seg button {
+    flex: 1;
+  }
+}
+
+@media (max-width: 33rem) {
+  #market .desk-summary .quotes:not(:has(.quote + .quote)) .quote strong {
+    font-size: 2rem;
+  }
+  #market .desk-band {
+    padding-block: 0.75rem 1rem;
+  }
+  #market .desk-plot {
+    padding-block: 0.75rem 0.5rem;
+  }
+  #market .desk-legend {
+    gap: 0.25rem 0.75rem;
+    font-size: 0.76rem;
+  }
+  #market #mkOut > .card {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 21rem) {
+  #market #mkOut > .mkk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

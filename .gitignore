@@ -5,3 +5,9 @@ storage/temp_processing/*
 storage/models_3d/*
 !.gitkeep
 .DS_Store
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+storage/fields/*/ndvi.json
+.market-cache/

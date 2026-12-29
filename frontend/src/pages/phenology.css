@@ -1,0 +1,632 @@
+/* Phenology page - stage rail as the spine, viewer + companion rail in the
+   middle, weather as one instrument band at the bottom.
+   Every rule is scoped under #phenology. */
+
+#phenology {
+  --ph-rail: 21.5rem;
+  --ph-view-h: clamp(25rem, 56vh, 40rem);
+}
+
+/* ---------------------------------------------------------------- */
+/* Bed: full-width stage rail, viewer left, tall rail right, weather */
+/* band across the bottom.                                           */
+/* ---------------------------------------------------------------- */
+
+#phenology .ph {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--ph-rail);
+  grid-template-areas:
+    "stages stages"
+    "view side"
+    "weather weather";
+  gap: var(--gap);
+  height: auto;
+}
+
+#phenology .stagebar {
+  grid-area: stages;
+  padding: 0.45rem 0.6rem;
+}
+
+#phenology #slotPheno {
+  grid-area: view;
+  height: auto;
+  min-height: var(--ph-view-h);
+}
+
+/* The shared viewer (and its #tools toolbar) moves into this slot, so the
+   #twin-scoped frosted rules in twin.css no longer match here. Same frosted
+   glass as the twin toolbar: mostly-opaque matte surface over a heavy blur,
+   faint vertical sheen and hairline top highlight. Keep values in sync. */
+#phenology #tools {
+  border-radius: 1rem;
+  border: 1px solid var(--glass-line);
+  background:
+    linear-gradient(180deg, #ffffff05, transparent 55%, #00000008),
+    color-mix(in srgb, var(--surface) 74%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--glass-hi),
+    inset 0 -1px 0 #00000014,
+    0 10px 30px -14px #0000004d;
+  -webkit-backdrop-filter: blur(30px) saturate(145%);
+  backdrop-filter: blur(30px) saturate(145%);
+}
+
+#phenology #tools .vbtn {
+  color: var(--ink);
+  transition:
+    background-color 0.18s,
+    box-shadow 0.18s,
+    transform 0.18s;
+}
+
+#phenology #tools .vbtn:not(:disabled):hover {
+  background:
+    linear-gradient(180deg, #ffffff05, transparent 55%, #00000008),
+    color-mix(in srgb, var(--surface) 62%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--glass-hi),
+    inset 0 -1px 0 #0000000d;
+}
+
+#phenology #tools [aria-pressed="true"] {
+  background:
+    linear-gradient(180deg, #ffffff05, transparent 55%, #00000008),
+    color-mix(in srgb, var(--accent) 86%, transparent);
+  color: var(--on-accent);
+  box-shadow:
+    inset 0 1px 0 var(--glass-hi),
+    inset 0 -1px 0 #0000001a,
+    0 4px 14px -8px color-mix(in srgb, var(--accent) 60%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+}
+
+#phenology #snap {
+  border-left: 1px solid #ffffff2e;
+}
+
+#phenology #hintbar,
+#phenology #vtitle {
+  border: 1px solid var(--glass-line);
+  background:
+    linear-gradient(180deg, #ffffff05, transparent 55%, #00000008),
+    color-mix(in srgb, var(--surface) 74%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--glass-hi),
+    inset 0 -1px 0 #00000012,
+    0 8px 24px -14px #0000004d;
+  -webkit-backdrop-filter: blur(28px) saturate(145%);
+  backdrop-filter: blur(28px) saturate(145%);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #phenology #tools,
+  #phenology #hintbar,
+  #phenology #vtitle {
+    background: var(--surface);
+  }
+  #phenology #tools [aria-pressed="true"] {
+    background: var(--accent);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  #phenology #tools,
+  #phenology #hintbar,
+  #phenology #vtitle {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  #phenology #tools .vbtn:not(:disabled):hover {
+    background: var(--soft);
+  }
+  #phenology #tools [aria-pressed="true"] {
+    background: var(--accent);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (forced-colors: active) {
+  #phenology #tools,
+  #phenology #hintbar,
+  #phenology #vtitle {
+    background: Canvas;
+    border-color: CanvasText;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  #phenology #tools [aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}
+
+#phenology .phside {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  padding: 1.05rem 1.1rem;
+  font-size: 0.88rem;
+}
+
+/* ---------------------------------------------------------------- */
+/* Stage spine - five connected steps, the active one in a soft tint */
+/* ---------------------------------------------------------------- */
+
+#phenology #timeline {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  text-align: center;
+  isolation: isolate;
+}
+
+#phenology #timeline::before {
+  content: "";
+  position: absolute;
+  top: 0.9rem;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: var(--line);
+  z-index: 0;
+}
+
+#phenology #timeline div {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.4rem;
+  padding: 0.55rem 0.3rem 0.5rem;
+  border-radius: 0.65rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 550;
+  line-height: 1.2;
+  background: transparent;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+
+#phenology #timeline div::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: 0.15rem;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1.5px solid color-mix(in srgb, var(--muted) 55%, transparent);
+}
+
+#phenology #timeline .past {
+  color: var(--accent);
+  background: transparent;
+}
+
+#phenology #timeline .past::before {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+#phenology #timeline .on {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  font-weight: 600;
+}
+
+#phenology #timeline .on::before {
+  background: var(--accent);
+  border-color: var(--accent);
+  outline: 2px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------- */
+/* Viewer + transport dock                                           */
+/* ---------------------------------------------------------------- */
+
+#phenology .tl {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 0.65rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0 0 1.05rem 1.05rem;
+  border-top: 1px solid var(--glass-line);
+  background: var(--float);
+}
+
+#phenology #play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1rem;
+  line-height: 1;
+  font-variant-emoji: text;
+  transition: transform 120ms ease-out;
+}
+
+#phenology #play:active {
+  transform: scale(0.96);
+}
+
+#phenology .trk {
+  flex: 1 1 auto;
+  min-width: 6rem;
+  align-items: center;
+}
+
+#phenology #dap {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: 2.75rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+#phenology #ticks {
+  top: 50%;
+  right: 0.6rem;
+  left: 0.6rem;
+  bottom: auto;
+  height: 0.9rem;
+  transform: translateY(-50%);
+}
+
+#phenology #ticks i {
+  top: 0;
+  height: 100%;
+  width: 2px;
+  border-radius: 1px;
+  opacity: 0.5;
+}
+
+#phenology #ticks i.t {
+  opacity: 0.9;
+}
+
+#phenology #dapLbl {
+  flex: none;
+  font-size: 0.78rem;
+  font-weight: 550;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#phenology #today {
+  flex: none;
+  min-height: 2.75rem;
+  border-radius: 0.7rem;
+}
+
+/* ---------------------------------------------------------------- */
+/* Companion rail - forecast, heat units, what-if pinned at the end  */
+/* ---------------------------------------------------------------- */
+
+#phenology .phside h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 1.1rem 0 0.55rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+#phenology .phside h3:first-child {
+  margin-top: 0;
+}
+
+#phenology .phside h3 small {
+  display: inline;
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 450;
+  letter-spacing: 0;
+  color: var(--muted);
+  text-align: right;
+}
+
+#phenology #fc {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+#phenology #fc > div {
+  padding: 0.5rem 0.6rem;
+  border-radius: 0.6rem;
+}
+
+#phenology #fc > div:first-child {
+  grid-column: 1/-1;
+  padding: 0.65rem 0.7rem;
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+#phenology #fc > div:last-child {
+  grid-column: 1/-1;
+}
+
+#phenology #fc small {
+  display: block;
+  margin-bottom: 0.15rem;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+#phenology #fc b {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+#phenology #fc > div:first-child b {
+  font-size: 1rem;
+}
+
+#phenology #gddChart {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 300 / 120;
+  margin-bottom: 0.9rem;
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+}
+
+#phenology .phrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+
+#phenology .phrow label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+#phenology .phrow select {
+  width: 100%;
+  margin-top: 0;
+  font-size: 0.82rem;
+}
+
+#phenology #cfgBtn {
+  min-height: 2.75rem;
+  border-radius: 0.7rem;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- */
+/* Weather band - one strip of readings, not five floating boxes     */
+/* ---------------------------------------------------------------- */
+
+#phenology .wxbar {
+  grid-area: weather;
+  padding: 0.85rem 1.1rem 0.95rem;
+}
+
+#phenology .wxh {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.55rem;
+}
+
+#phenology .wxh b {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+#phenology .wxh b::before {
+  content: "";
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+#phenology #wxUpd {
+  font-size: 0.76rem;
+}
+
+#phenology #wxTiles {
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0;
+}
+
+#phenology #wxTiles > div {
+  min-width: 0;
+  padding: 0.1rem 0.85rem;
+  border-radius: 0;
+  border-left: 1px solid var(--line);
+  background: transparent;
+}
+
+#phenology #wxTiles > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+#phenology #wxTiles b {
+  font-size: 1.2rem;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+}
+
+#phenology #wxTiles em {
+  font-size: 0.72rem;
+}
+
+/* ---------------------------------------------------------------- */
+/* Settings sheet                                                    */
+/* ---------------------------------------------------------------- */
+
+#phenology #cfgDlg {
+  width: min(33rem, 94vw);
+  max-height: 85dvh;
+  padding: 1.25rem 1.25rem 1rem;
+  border-radius: 1.2rem;
+  overflow: auto;
+}
+
+#phenology #cfgDlg h3 {
+  margin: 0 0 0.9rem;
+  font-size: 1.02rem;
+}
+
+#phenology #cfg label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7.5rem;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.45rem 0;
+  font-size: 0.84rem;
+}
+
+#phenology #cfg input {
+  width: 100%;
+  text-align: right;
+}
+
+#phenology #cfg input[type="date"] {
+  grid-column: 1/-1;
+  text-align: left;
+}
+
+#phenology #cfg .note2 {
+  margin-top: 0.7rem;
+  font-size: 0.8rem;
+}
+
+#phenology #cfgDlg .btnrow {
+  justify-content: flex-end;
+  margin: 0.9rem 0 0;
+}
+
+#phenology #cfgClose {
+  min-height: 2.75rem;
+}
+
+/* ---------------------------------------------------------------- */
+/* Focus, responsive, reduced motion                                 */
+/* ---------------------------------------------------------------- */
+
+#phenology :is(button, select, input, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 71rem) {
+  #phenology {
+    --ph-rail: 19rem;
+  }
+}
+
+@media (max-width: 56rem) {
+  #phenology .ph {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "stages"
+      "view"
+      "side"
+      "weather";
+  }
+  #phenology #slotPheno {
+    min-height: clamp(21rem, 52svh, 32rem);
+  }
+}
+
+@media (max-width: 46rem) {
+  #phenology #timeline div {
+    padding: 0.5rem 0.1rem 0.45rem;
+    font-size: 0.72rem;
+  }
+  #phenology #timeline::before {
+    top: 0.85rem;
+  }
+  #phenology .tl {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "lbl lbl lbl"
+      "play trk today";
+    gap: 0.4rem 0.5rem;
+    padding: 0.55rem 0.6rem;
+  }
+  #phenology #play {
+    grid-area: play;
+  }
+  #phenology .trk {
+    grid-area: trk;
+    min-width: 0;
+  }
+  #phenology #dapLbl {
+    grid-area: lbl;
+    text-align: center;
+    white-space: normal;
+  }
+  #phenology #today {
+    grid-area: today;
+  }
+  #phenology .phside {
+    padding: 0.95rem 1rem;
+  }
+  #phenology #cfgDlg {
+    padding: 1.1rem 1rem 0.9rem;
+  }
+}
+
+@media (max-width: 33rem) {
+  #phenology #timeline div {
+    font-size: 0.68rem;
+  }
+  #phenology #wxTiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 0.7rem;
+  }
+  #phenology #wxTiles > div:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  #phenology #wxTiles > div:nth-child(even) {
+    padding-right: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #phenology #play {
+    transition: none;
+  }
+  #phenology #play:active {
+    transform: none;
+  }
+}

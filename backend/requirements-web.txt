@@ -1,0 +1,16 @@
+# Runtime dependencies for backend.main and the terrain and field services.
+# Keep this list small: Vercel rejects function bundles over the size limit.
+# Heavy geospatial extras (rasterio, pyproj, pystac-client) live in
+# requirements.txt and are only needed for the optional satellite NDVI service.
+fastapi
+uvicorn
+numpy
+requests
+httpx
+defusedxml>=0.7.1,<1
+filelock>=3.16,<4
+pypdf>=7.2,<8
+trimesh
+mapbox-earcut
+pillow
+shapely

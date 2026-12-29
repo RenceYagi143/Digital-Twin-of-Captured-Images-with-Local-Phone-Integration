@@ -1,0 +1,394 @@
+/* Health page - field instrument layout.
+   The crop-health map is the hero: one dominant centre tile between two
+   narrow, balanced rails. Left rail reads top-down like a field notebook
+   (layer, legend, satellite, exports); the right rail leads with the
+   selected pineapple and closes with the field-quality summary.
+   Everything is scoped under #health and only rearranges the existing
+   markup - ids, copy and controls are untouched. */
+
+#health .grid3 {
+  grid-template-columns:
+    minmax(13.5rem, 15rem)
+    minmax(0, 1fr)
+    minmax(15rem, 17rem);
+  height: max(40rem, var(--canvas-height));
+  align-items: stretch;
+}
+
+/* ---------------------------------------------------------------- rails */
+
+#health .side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 1rem 1rem 1.25rem;
+  scrollbar-gutter: stable;
+}
+
+#health .side h3 {
+  margin: 0 0 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+#health .side h3 small {
+  display: inline;
+  margin: 0 0 0 0.35rem;
+  font-size: 0.72rem;
+  letter-spacing: 0;
+}
+
+#health .side h3:not(:first-child) {
+  border-top: 0;
+  padding-top: 0;
+}
+
+#health .rail-block + .rail-block {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+/* The export cluster stays pinned while the layer/legend/satellite stack
+   scrolls on shorter viewports. */
+#health #mapLayers {
+  overflow: hidden;
+}
+
+#health .rail-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  margin-right: -0.15rem;
+  padding-right: 0.15rem;
+}
+
+/* Map layer: a small segmented stack, not four loose radios. */
+#health .layer-picks {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0.25rem;
+  border-radius: 0.9rem;
+  background: var(--soft);
+}
+
+#health .layer-picks label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.55rem;
+  border-radius: 0.65rem;
+  font-size: 0.87rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+#health .layer-picks label:hover {
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+}
+
+#health .layer-picks label:has(input:checked) {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow:
+    inset 3px 0 0 var(--accent),
+    inset 0 0 0 1px var(--line),
+    0 1px 2px #00000012;
+}
+
+#health .layer-picks input {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+#health .layer-picks label:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Show classes: checkbox rows, aligned dot - label. */
+#health #legend {
+  display: grid;
+  gap: 0.125rem;
+}
+
+#health #legend label {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  padding: 0.2rem 0.45rem;
+  border-radius: 0.6rem;
+  font-size: 0.86rem;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+#health #legend label:hover {
+  background: var(--soft);
+}
+
+#health #legend input {
+  width: 1rem;
+  height: 1rem;
+}
+
+#health #legend .cl {
+  width: 0.72rem;
+  height: 0.72rem;
+  margin-right: 0;
+  flex: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+/* Satellite: compact reading list. */
+#health #ndviInfo {
+  font-size: 0.84rem;
+}
+
+#health #ndviInfo > div {
+  padding-block: 0.55rem;
+}
+
+#health #ndviInfo.list > div:first-child {
+  padding-top: 0.15rem;
+}
+
+/* Export cluster: primary action full width, the two files paired. */
+#health .btnrow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin: auto 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+#health .btnrow .btn {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 0.7rem;
+  font-size: 0.8rem;
+  letter-spacing: 0;
+}
+
+#health .btnrow .btn svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+#health .btnrow .deep {
+  width: 100%;
+  grid-column: 1 / -1;
+}
+
+/* ---------------------------------------------------------------- map */
+
+#health .mapcard {
+  position: relative;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border-color: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+#health #cvHealth {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+#health .mapcard::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1px #ffffff14,
+    inset 0 1px 0 var(--glass-hi);
+}
+
+#health .zoom {
+  top: 0.75rem;
+  right: 0.75rem;
+  gap: 0.4rem;
+  z-index: 2;
+}
+
+#health .zoom button {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  color: var(--ink);
+  transition:
+    background-color 0.16s ease,
+    transform 0.12s ease;
+}
+
+#health .zoom button:hover {
+  background: var(--surface);
+}
+
+#health .zoom button:active {
+  transform: scale(0.96);
+}
+
+#health #pmHint {
+  left: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 2;
+  padding: 0.42rem 0.6rem;
+  border-radius: 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  color: var(--ink);
+  font-size: 0.78rem;
+  max-width: calc(100% - 1.5rem);
+}
+
+/* ------------------------------------------------------- selection + quality */
+
+#health #pmInfo {
+  font-size: 0.86rem;
+}
+
+#health #pmInfo > div {
+  padding-block: 0.7rem;
+}
+
+#health #pmInfo > div:first-child {
+  padding-left: 0.6rem;
+}
+
+#health #pmInfo > div:first-child b {
+  display: block;
+}
+
+#health #quality {
+  padding: 0.9rem 0.9rem 0.3rem;
+  border-radius: 0.85rem;
+  background: var(--soft);
+  font-size: 0.84rem;
+}
+
+#health #quality .bar {
+  height: 0.5rem;
+  margin: 0.35rem 0 0.8rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+
+#health #quality .bar i {
+  border-radius: inherit;
+}
+
+#health #quality .note2 {
+  margin: 0.65rem 0 0.7rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+/* ---------------------------------------------------------------- narrow */
+
+@media (max-width: 71rem) {
+  #health .grid3 {
+    grid-template-columns: minmax(12rem, 14rem) minmax(0, 1fr);
+    height: auto;
+  }
+
+  #health .mapcard {
+    height: max(35rem, var(--canvas-height));
+    position: sticky;
+    top: calc(var(--nav) + 1rem);
+  }
+
+  #health #mapLayers {
+    max-height: max(35rem, var(--canvas-height));
+  }
+
+  #health .grid3 > .side:last-child {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem 1.4rem;
+    align-items: start;
+    padding-top: 0.75rem;
+  }
+
+  #health .grid3 > .side:last-child .mobile-jump {
+    grid-column: 1 / -1;
+  }
+
+  #health .grid3 > .side:last-child .rail-block + .rail-block {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+@media (max-width: 46rem) {
+  #health .grid3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #health .mapcard {
+    grid-row: 1;
+    height: clamp(24rem, 55svh, 36rem);
+    position: relative;
+    top: 0;
+  }
+
+  #health .grid3 > .side:last-child {
+    grid-row: 2;
+    grid-column: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding-top: 1rem;
+  }
+
+  #health .grid3 > .side:last-child .mobile-jump {
+    display: flex;
+  }
+
+  #health .grid3 > .side:last-child .rail-block + .rail-block {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  #health #mapLayers {
+    grid-row: 3;
+    max-height: none;
+    overflow: visible;
+  }
+
+  #health .rail-scroll {
+    overflow: visible;
+    margin-right: 0;
+    padding-right: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #health .layer-picks label,
+  #health #legend label,
+  #health .zoom button,
+  #health .btnrow .btn {
+    transition: none;
+  }
+}
