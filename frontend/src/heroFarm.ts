@@ -90,30 +90,52 @@
       const canvas = renderer.domElement;
       canvas.setAttribute("aria-label", "Three-dimensional pineapple farm with crop rows, palms and a shed");
       canvas.setAttribute("role", "img");
-      const swayPeriod = 10_000;
+      const swayPeriod = 30_000;
       const swayAmplitude = THREE.MathUtils.degToRad(14);
       const rotationAt = (ms: number) => -swayAmplitude * Math.sin(2 * Math.PI * ms / swayPeriod);
       const readings = figure ? Array.from(figure.querySelectorAll<HTMLElement>(".reading")) : [];
-      let readingAnchors: Array<{ reading: HTMLElement; x: number; y: number }> = [];
+      // Each tag's dot marks a spot on the plantation. Unproject its resting position onto
+      // the ground once, then re-project that point through the camera every frame so the
+      // tag travels with the model instead of only echoing a fraction of its turn.
+      const dotNdc = new THREE.Vector3();
+      const dotWorld = new THREE.Vector3();
+      const dotRay = new THREE.Ray();
+      const ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+      const toLocal = new THREE.Quaternion();
+      let viewWidth = 0;
+      let viewHeight = 0;
+      let readingAnchors: Array<{ reading: HTMLElement; x: number; y: number; local: THREE.Vector3 }> = [];
       const refreshReadingAnchors = () => {
         if (!figure) return;
-        const centerX = host!.offsetLeft + host!.offsetWidth / 2;
-        const centerY = host!.offsetTop + host!.offsetHeight / 2;
-        readingAnchors = readings.map((reading) => ({
-          reading,
-          x: reading.offsetLeft + reading.offsetWidth / 2 - centerX,
-          y: reading.offsetTop + reading.offsetHeight / 2 - centerY,
-        }));
+        viewWidth = host!.offsetWidth;
+        viewHeight = host!.offsetHeight;
+        const centerX = host!.offsetLeft + viewWidth / 2;
+        const centerY = host!.offsetTop + viewHeight / 2;
+        camera.updateMatrixWorld();
+        toLocal.copy(farm.quaternion).invert();
+        readingAnchors = readings.map((reading) => {
+          const style = getComputedStyle(reading);
+          const anchor = parseFloat(style.getPropertyValue("--anchor")) / 100;
+          const lead = parseFloat(style.getPropertyValue("--lead")) * parseFloat(style.fontSize);
+          // The dot hangs --lead below the card, or above it for the harvest tag.
+          const x = reading.offsetLeft + anchor * reading.offsetWidth - centerX;
+          const y = reading.classList.contains("harvest")
+            ? reading.offsetTop - lead - centerY
+            : reading.offsetTop + reading.offsetHeight + lead - centerY;
+          dotNdc.set(x / (viewWidth / 2), -y / (viewHeight / 2), 0.5).unproject(camera);
+          dotRay.origin.copy(dotNdc);
+          camera.getWorldDirection(dotRay.direction);
+          dotRay.intersectPlane(ground, dotWorld);
+          return { reading, x, y, local: dotWorld.clone().applyQuaternion(toLocal) };
+        });
       };
       const render = () => {
-        // Keep the links easy to click as the farm turns beneath them.
-        const angle = -farm.rotation.y * 0.15;
-        const sin = Math.sin(angle);
-        const cos = Math.cos(angle);
-        readingAnchors.forEach(({ reading, x, y }) => {
-          const rotatedX = x * cos - y * sin;
-          const rotatedY = x * sin + y * cos;
-          reading.style.setProperty("translate", `${rotatedX - x}px ${rotatedY - y}px`);
+        readingAnchors.forEach(({ reading, x, y, local }) => {
+          dotWorld.copy(local).applyQuaternion(farm.quaternion).project(camera);
+          reading.style.setProperty(
+            "translate",
+            `${dotWorld.x * (viewWidth / 2) - x}px ${-dotWorld.y * (viewHeight / 2) - y}px`,
+          );
         });
         renderer.render(scene, camera);
       };

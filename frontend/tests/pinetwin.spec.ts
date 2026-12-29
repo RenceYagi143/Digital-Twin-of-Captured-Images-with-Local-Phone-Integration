@@ -470,9 +470,10 @@ test("the farm rotates left and right without hover and pauses off-screen or off
   const rows = () => page.screenshot({ clip: { x: x + width * 0.4, y: y + height * 0.4, width: 100, height: 100 } });
   await page.clock.fastForward(2500);
   const left = await rows();
-  await page.clock.fastForward(5000);
+  // Half a period (30s) later the farm faces the other way; another half period completes the cycle.
+  await page.clock.fastForward(15000);
   expect((await rows()).equals(left)).toBe(false);
-  await page.clock.fastForward(5000);
+  await page.clock.fastForward(15000);
   expect((await rows()).equals(left)).toBe(true);
   await page.clock.resume();
 
